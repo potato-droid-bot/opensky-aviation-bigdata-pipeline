@@ -1,2 +1,2 @@
 date,cumulative_records,today_records,avg_daily_records,run_rate_daily_records,projected_monthly_30d,projected_yearly_365d,tier_b_1m_progress_pct,cumulative_parquet_mb,json_equiv_mb,compression_ratio,api_throughput_rec_sec,sustained_rec_per_sec,sustained_rec_per_hr,distinct_regions,metar_files_logged,total_attributes,completeness_pct,uniqueness_pct,geo_validity_pct,distinct_aircraft,mean_fleet_speed_kmh,airborne_pct
-2026-12-13,155825,155825,155825,521478,15644347,190339558,15.58,6.557,71.729,10.94,3277.96,6.0356,21728.26,5,7,22,88.79,95.01,99.31,30960,563.15,89.52
+2026-12-13,175556,175556,175556,509545,15286342,185983823,17.56,7.387,80.835,10.94,3480.33,5.8975,21231.03,5,8,22,88.77,94.98,99.31,32554,563.4,89.39
