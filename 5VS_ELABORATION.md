@@ -1,6 +1,6 @@
 # Big Data 5 V's Calculation & Elaboration Report (OpenSky Live Aviation + METAR)
 
-**Last Automated Run (UTC):** `2026-12-17T18:25:38.563331+00:00`  
+**Last Automated Run (UTC):** `2026-12-17T19:12:32.821393+00:00`  
 **Collected Data Subjects:** North American Airspace, European Airspace, Rest of World & Oceanic Airspace, Unpositioned Transponder Pings, Asia-Pacific & Malaysia Airspace  
 **Official Open Data Sources:** [OpenSky Network REST API](https://openskynetwork.github.io/opensky-api/rest.html) & [NOAA AviationWeather METAR API](https://aviationweather.gov/data/api/)  
 **License:** OpenSky Research/Non-Commercial Terms & NOAA Public Domain  
@@ -11,11 +11,11 @@
 
 | Data Subject | Transport Mode | Region | Collected Records | Share (%) | Distinct Aircraft | Mean Speed |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **North American Airspace** | Commercial Aviation | North America | **835,051** | 52.01% | 48,921 | 508.36 km/h |
-| **European Airspace** | Commercial Aviation | Europe | **372,636** | 23.21% | 17,195 | 605.73 km/h |
-| **Rest of World & Oceanic Airspace** | Commercial Aviation | Global | **307,393** | 19.15% | 24,146 | 598.35 km/h |
-| **Unpositioned Transponder Pings** | ADS-B Telemetry | Global | **12,350** | 0.77% | 6,267 | 726.86 km/h |
-| **Asia-Pacific & Malaysia Airspace** | Commercial Aviation | Asia-Pacific | **78,138** | 4.87% | 6,720 | 637.55 km/h |
+| **North American Airspace** | Commercial Aviation | North America | **851,210** | 52.2% | 49,392 | 507.75 km/h |
+| **European Airspace** | Commercial Aviation | Europe | **377,524** | 23.15% | 17,208 | 606.12 km/h |
+| **Rest of World & Oceanic Airspace** | Commercial Aviation | Global | **310,560** | 19.05% | 24,273 | 598.33 km/h |
+| **Unpositioned Transponder Pings** | ADS-B Telemetry | Global | **12,508** | 0.77% | 6,346 | 725.11 km/h |
+| **Asia-Pacific & Malaysia Airspace** | Commercial Aviation | Asia-Pacific | **78,737** | 4.83% | 6,727 | 638.64 km/h |
 
 ---
 
@@ -23,21 +23,21 @@
 
 | Big Data Dimension | Calculated Metric | Value | Formula / Measurement Basis |
 | :--- | :--- | :--- | :--- |
-| **1. Volume** | Cumulative Collected Records ($N_{\text{total}}$) | **1,605,568 rows** (160.56% of 1M target) | $\sum N_i$ across all 5 collection day(s) |
-| **1. Volume** | Today's Ingested Records ($N_{\text{today}}$) | **373,755 rows** | Collected on `2026-12-17` across 5 airspace regions |
-| **1. Volume** | Observed Daily Average / 24h Run-Rate | **321,114** / **384,797 rec/day** | $N_{\text{total}} / D$ vs. $\lambda_{\text{sustained}} \times 24\text{h}$ |
-| **1. Volume** | Projected Monthly Volume (30 Days) | **11,543,918 rows/month** | $\lambda_{\text{sustained}} \times 24\text{h} \times 30\text{d}$ |
-| **1. Volume** | Projected Annual Volume (365 Days) | **140,451,007 rows/year** | $\lambda_{\text{sustained}} \times 24\text{h} \times 365\text{d}$ |
-| **1. Volume** | Parquet Storage vs. JSON Equivalent | **68.152 MB** vs. **738.63 MB** (10.84x smaller) | Columnar Snappy compression ($R_c = S_{\text{JSON}} / S_{\text{Parquet}}$) |
-| **2. Velocity** | Sustained Collection Velocity | **16,033.22 rec/hr** (**4.4537 rec/s**) | $N_{\text{total}} / \Delta t_{\text{elapsed}}$ across continuous operation |
-| **2. Velocity** | Active API Fetch Throughput ($\lambda_{\text{fetch}}$) | **4677.3 rec/s** (2203.4 KB/s) | $N_{\text{total}} / \Delta t_{\text{fetch}}$ during active HTTP downloads |
-| **3. Variety** | Multi-Source Aviation & Weather Feeds | **5 airspaces + 86 METAR logs** | OpenSky ADS-B JSON + METAR JSON/Raw Text + Static Airports |
+| **1. Volume** | Cumulative Collected Records ($N_{\text{total}}$) | **1,630,539 rows** (163.05% of 1M target) | $\sum N_i$ across all 5 collection day(s) |
+| **1. Volume** | Today's Ingested Records ($N_{\text{today}}$) | **398,726 rows** | Collected on `2026-12-17` across 5 airspace regions |
+| **1. Volume** | Observed Daily Average / 24h Run-Rate | **326,108** / **387,755 rec/day** | $N_{\text{total}} / D$ vs. $\lambda_{\text{sustained}} \times 24\text{h}$ |
+| **1. Volume** | Projected Monthly Volume (30 Days) | **11,632,651 rows/month** | $\lambda_{\text{sustained}} \times 24\text{h} \times 30\text{d}$ |
+| **1. Volume** | Projected Annual Volume (365 Days) | **141,530,590 rows/year** | $\lambda_{\text{sustained}} \times 24\text{h} \times 365\text{d}$ |
+| **1. Volume** | Parquet Storage vs. JSON Equivalent | **69.201 MB** vs. **750.138 MB** (10.84x smaller) | Columnar Snappy compression ($R_c = S_{\text{JSON}} / S_{\text{Parquet}}$) |
+| **2. Velocity** | Sustained Collection Velocity | **16,156.46 rec/hr** (**4.4879 rec/s**) | $N_{\text{total}} / \Delta t_{\text{elapsed}}$ across continuous operation |
+| **2. Velocity** | Active API Fetch Throughput ($\lambda_{\text{fetch}}$) | **4713.99 rec/s** (2220.74 KB/s) | $N_{\text{total}} / \Delta t_{\text{fetch}}$ during active HTTP downloads |
+| **3. Variety** | Multi-Source Aviation & Weather Feeds | **5 airspaces + 87 METAR logs** | OpenSky ADS-B JSON + METAR JSON/Raw Text + Static Airports |
 | **3. Variety** | Schema & Format Diversity | **22 attributes / 3 formats** | Nested JSON arrays $\rightarrow$ Snappy Parquet + METAR Text |
-| **4. Veracity** | Cell Completeness ($C$) | **88.62%** | $C = (1 - N_{\text{null}} / N_{\text{cells}}) \times 100$ |
-| **4. Veracity** | Unique Transponder Pings ($U$) | **94.37%** (1,515,192 unique) | Deduplicated on `(icao24, last_contact)` |
+| **4. Veracity** | Cell Completeness ($C$) | **88.63%** | $C = (1 - N_{\text{null}} / N_{\text{cells}}) \times 100$ |
+| **4. Veracity** | Unique Transponder Pings ($U$) | **94.38%** (1,538,863 unique) | Deduplicated on `(icao24, last_contact)` |
 | **4. Veracity** | Global Geospatial Validity ($V_{\text{geo}}$) | **99.23%** | Checks $-90^\circ \le \text{lat} \le 90^\circ$, $-180^\circ \le \text{lon} \le 180^\circ$ |
-| **5. Value** | Active Aircraft Fleet Tracked | **81,622 aircraft** | Distinct ICAO24 transponders monitored globally |
-| **5. Value** | Mean Aircraft Speed & Airborne Share | **556.16 km/h** (88.7% airborne) | Derived from live ADS-B ground velocity (`velocity`) |
+| **5. Value** | Active Aircraft Fleet Tracked | **82,158 aircraft** | Distinct ICAO24 transponders monitored globally |
+| **5. Value** | Mean Aircraft Speed & Airborne Share | **555.77 km/h** (88.73% airborne) | Derived from live ADS-B ground velocity (`velocity`) |
 
 ---
 
@@ -49,23 +49,23 @@
 | `2026-12-14` | 14 | **239,850** | **433,325** | 9,993.75 rec/hr | 2.7760 rec/s | 7,195,500 | 87,545,250 |
 | `2026-12-15` | 14 | **246,465** | **679,790** | 10,269.38 rec/hr | 2.8526 rec/s | 7,393,950 | 89,959,725 |
 | `2026-12-16` | 30 | **552,023** | **1,231,813** | 23,000.96 rec/hr | 6.3892 rec/s | 16,560,690 | 201,488,395 |
-| `2026-12-17` | 21 | **373,755** | **1,605,568** | 15,573.12 rec/hr | 4.3259 rec/s | 11,212,650 | 136,420,575 |
+| `2026-12-17` | 22 | **398,726** | **1,630,539** | 16,613.58 rec/hr | 4.6149 rec/s | 11,961,780 | 145,534,990 |
 
 ---
 
 ## 4. Academic Elaboration of the 5 V's
 
 ### 1. Volume (High-Frequency Global ADS-B Scale)
-Polling live ADS-B aircraft state vectors across **North American Airspace, European Airspace, Rest of World & Oceanic Airspace, Unpositioned Transponder Pings, Asia-Pacific & Malaysia Airspace** accumulates **1,605,568 rows** so far at a sustained pace of **384,797 rows/day**, projecting to **11,543,918 rows/month** and **140,451,007 rows/year**. Storing decoded JSON state arrays in **Snappy-compressed Apache Parquet** achieves a **10.84x storage reduction** compared to row-oriented JSON.
+Polling live ADS-B aircraft state vectors across **North American Airspace, European Airspace, Rest of World & Oceanic Airspace, Unpositioned Transponder Pings, Asia-Pacific & Malaysia Airspace** accumulates **1,630,539 rows** so far at a sustained pace of **387,755 rows/day**, projecting to **11,632,651 rows/month** and **141,530,590 rows/year**. Storing decoded JSON state arrays in **Snappy-compressed Apache Parquet** achieves a **10.84x storage reduction** compared to row-oriented JSON.
 
 ### 2. Velocity (Continuous Stream Ingestion)
-Upstream OpenSky ADS-B state vectors update every **10 seconds**. Automated polling every 30 minutes yields a sustained end-to-end collection velocity of **16,033.22 records/hour** (**4.4537 records/sec**), while active HTTP ingestion runs at **4677.3 records/sec**.
+Upstream OpenSky ADS-B state vectors update every **10 seconds**. Automated polling every 30 minutes yields a sustained end-to-end collection velocity of **16,156.46 records/hour** (**4.4879 records/sec**), while active HTTP ingestion runs at **4713.99 records/sec**.
 
 ### 3. Variety (Nested ADS-B Arrays, METAR Weather Text & Airport Lookup)
 The pipeline unifies **OpenSky nested JSON arrays**, **NOAA AviationWeather METAR JSON + raw meteorological text (`rawOb`)**, and **static airport coordinates** into columnar **Apache Parquet**, combining spatial coordinates, barometric/geometric altitude, kinematic vectors (`velocity`, `vertical_rate`), and callsign strings.
 
 ### 4. Veracity (Transponder Noise & Deduplication)
-Real-world ADS-B receivers occasionally report unpositioned ground transponders (`latitude = null`) or repeated `last_contact` timestamps. Automated quality audits track **Completeness (88.62%)**, **Unique Transponder Updates (94.37%)**, and **Coordinate Validity (99.23%)** across every batch.
+Real-world ADS-B receivers occasionally report unpositioned ground transponders (`latitude = null`) or repeated `last_contact` timestamps. Automated quality audits track **Completeness (88.63%)**, **Unique Transponder Updates (94.38%)**, and **Coordinate Validity (99.23%)** across every batch.
 
 ### 5. Value (Terminal Approach & Arrival Delay Prediction)
-Monitoring **81,622 distinct aircraft** at a mean speed of **556.16 km/h** (88.7% airborne) enables airport ground operations to predict remaining flight approach time and arrival delays under changing METAR weather conditions.
+Monitoring **82,158 distinct aircraft** at a mean speed of **555.77 km/h** (88.73% airborne) enables airport ground operations to predict remaining flight approach time and arrival delays under changing METAR weather conditions.
