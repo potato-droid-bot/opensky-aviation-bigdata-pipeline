@@ -1,0 +1,21 @@
+{
+  "provenance": {
+    "dataset": "OpenSky Network Live ADS-B State Vectors + AviationWeather METAR",
+    "endpoints": {
+      "opensky_states": "https://opensky-network.org/api/states/all",
+      "aviation_weather_metar": "https://aviationweather.gov/api/data/metar?ids=WMKK,WMKP,WSSS,VTBS,WIII,RPLL,VHHH,WBKK,OMDB,EGLL,KJFK,RJTT&format=json"
+    },
+    "license": "OpenSky Research/Non-Commercial Terms & NOAA Public Domain"
+  },
+  "date": "2026-12-20",
+  "run_started_utc": "2026-12-20T15:58:11.393066+00:00",
+  "run_finished_utc": "2026-12-20T15:58:43.589428+00:00",
+  "poll_cycles": 2,
+  "successful_api_calls": 2,
+  "record_count": 23612,
+  "metar_station_count": 12,
+  "column_count": 21,
+  "total_fetch_duration_sec": 1.9692,
+  "json_equiv_bytes": 11395766,
+  "parquet_bytes": 1023678
+}
