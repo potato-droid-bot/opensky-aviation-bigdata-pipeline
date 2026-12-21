@@ -1,0 +1,360 @@
+[
+  {
+    "icaoId": "EGLL",
+    "receiptTime": "2026-12-21T08:25:17.364Z",
+    "obsTime": 1797841200,
+    "reportTime": "2026-12-21T08:20:00.000Z",
+    "temp": 7,
+    "dewp": 5,
+    "wdir": 220,
+    "wspd": 7,
+    "visib": "6+",
+    "altim": 1007,
+    "qcField": 19,
+    "metarType": "METAR",
+    "rawOb": "METAR EGLL 210820Z COR AUTO 22007KT 9999 OVC027 07/05 Q1007 NOSIG",
+    "lat": 51.477,
+    "lon": -0.461,
+    "elev": 26,
+    "name": "London/Heathrow Intl, EN, GB",
+    "cover": "OVC",
+    "clouds": [
+      {
+        "cover": "OVC",
+        "base": 2700
+      }
+    ],
+    "fltCat": "MVFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "KJFK",
+    "receiptTime": "2026-12-21T07:54:08.055Z",
+    "obsTime": 1797839460,
+    "reportTime": "2026-12-21T08:00:00.000Z",
+    "temp": 6.1,
+    "dewp": -0.6,
+    "wdir": 230,
+    "wspd": 10,
+    "visib": "10+",
+    "altim": 1009.6,
+    "slp": 1009.3,
+    "qcField": 12,
+    "metarType": "METAR",
+    "rawOb": "METAR KJFK 210751Z 23010KT 10SM BKN080 BKN250 06/M01 A2981 RMK AO2 SLP093 T00611006 $",
+    "lat": 40.6392,
+    "lon": -73.7639,
+    "elev": 3,
+    "name": "New York/JF Kennedy Intl, NY, US",
+    "cover": "BKN",
+    "clouds": [
+      {
+        "cover": "BKN",
+        "base": 8000
+      },
+      {
+        "cover": "BKN",
+        "base": 25000
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "OMDB",
+    "receiptTime": "2026-12-21T08:28:33.937Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 24,
+    "dewp": 6,
+    "wdir": 350,
+    "wspd": 11,
+    "visib": "6+",
+    "altim": 1023,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR OMDB 210830Z 35011KT 320V030 CAVOK 24/06 Q1023 NOSIG",
+    "lat": 25.254,
+    "lon": 55.366,
+    "elev": 5,
+    "name": "Dubai Intl, DU, AE",
+    "cover": "CAVOK",
+    "clouds": [],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "RJTT",
+    "receiptTime": "2026-12-21T08:38:11.193Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 5,
+    "dewp": 1,
+    "wdir": 10,
+    "wspd": 11,
+    "visib": "6+",
+    "altim": 1024,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR RJTT 210830Z 01011KT 9999 FEW008 SCT050 BKN130 05/01 Q1024 NOSIG",
+    "lat": 35.553,
+    "lon": 139.781,
+    "elev": 5,
+    "name": "Tokyo/Haneda Intl, 13, JP",
+    "cover": "BKN",
+    "clouds": [
+      {
+        "cover": "FEW",
+        "base": 800
+      },
+      {
+        "cover": "SCT",
+        "base": 5000
+      },
+      {
+        "cover": "BKN",
+        "base": 13000
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "RPLL",
+    "receiptTime": "2026-12-21T08:06:33.932Z",
+    "obsTime": 1797840000,
+    "reportTime": "2026-12-21T08:00:00.000Z",
+    "temp": 28,
+    "dewp": 22,
+    "wdir": 120,
+    "wspd": 12,
+    "wgst": 24,
+    "visib": "6+",
+    "altim": 1012,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR RPLL 210800Z 12012G24KT 090V160 9999 SCT025 BKN100 28/22 Q1012 NOSIG RMK A2988",
+    "lat": 14.507,
+    "lon": 121.004,
+    "elev": 15,
+    "name": "Manila/Aquino Intl, NC, PH",
+    "cover": "BKN",
+    "clouds": [
+      {
+        "cover": "SCT",
+        "base": 2500
+      },
+      {
+        "cover": "BKN",
+        "base": 10000
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "VHHH",
+    "receiptTime": "2026-12-21T08:31:29.802Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 14,
+    "dewp": 7,
+    "wdir": 320,
+    "wspd": 12,
+    "visib": "6+",
+    "altim": 1023,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR VHHH 210830Z 32012KT 9999 FEW035 14/07 Q1023 NOSIG",
+    "lat": 22.309,
+    "lon": 113.922,
+    "elev": 9,
+    "name": "Hong Kong Intl, HK, HK",
+    "cover": "FEW",
+    "clouds": [
+      {
+        "cover": "FEW",
+        "base": 3500
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "VTBS",
+    "receiptTime": "2026-12-21T08:35:19.592Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 29,
+    "dewp": 17,
+    "wdir": 40,
+    "wspd": 10,
+    "visib": "6+",
+    "altim": 1012,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR VTBS 210830Z 04010KT 9999 FEW020 29/17 Q1012 NOSIG",
+    "lat": 13.686,
+    "lon": 100.767,
+    "elev": 1,
+    "name": "Bangkok/Suvarnabhumi Arpt, 20, TH",
+    "cover": "FEW",
+    "clouds": [
+      {
+        "cover": "FEW",
+        "base": 2000
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "WBKK",
+    "receiptTime": "2026-12-21T08:38:24.114Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 30,
+    "dewp": 26,
+    "wdir": 20,
+    "wspd": 7,
+    "visib": "6+",
+    "altim": 1006,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR WBKK 210830Z 02007KT 320V080 9999 FEW014 30/26 Q1006 NOSIG",
+    "lat": 5.937,
+    "lon": 116.051,
+    "elev": 9,
+    "name": "Kota Kinabalu Intl, SB, MY",
+    "cover": "FEW",
+    "clouds": [
+      {
+        "cover": "FEW",
+        "base": 1400
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "WIII",
+    "receiptTime": "2026-12-21T08:36:06.940Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 30,
+    "dewp": 25,
+    "wdir": 250,
+    "wspd": 13,
+    "visib": 3.11,
+    "altim": 1007,
+    "qcField": 0,
+    "wxString": "-RA",
+    "metarType": "METAR",
+    "rawOb": "METAR WIII 210830Z 25013KT 5000 -RA BKN020 30/25 Q1007 BECMG FM0900 7000 NSW",
+    "lat": -6.125,
+    "lon": 106.659,
+    "elev": 9,
+    "name": "Jakarta/Hatta Intl, JB, ID",
+    "cover": "BKN",
+    "clouds": [
+      {
+        "cover": "BKN",
+        "base": 2000
+      }
+    ],
+    "fltCat": "MVFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "WMKK",
+    "receiptTime": "2026-12-21T08:38:24.152Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 30,
+    "dewp": 26,
+    "wdir": 260,
+    "wspd": 4,
+    "visib": 4.97,
+    "altim": 1006,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR WMKK 210830Z 26004KT 190V340 8000 FEW018 30/26 Q1006 NOSIG",
+    "lat": 2.747,
+    "lon": 101.714,
+    "elev": 21,
+    "name": "Kuala Lumpur Intl, SL, MY",
+    "cover": "FEW",
+    "clouds": [
+      {
+        "cover": "FEW",
+        "base": 1800
+      }
+    ],
+    "fltCat": "MVFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "WMKP",
+    "receiptTime": "2026-12-21T08:38:24.174Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 32,
+    "dewp": 25,
+    "wdir": 240,
+    "wspd": 9,
+    "visib": "6+",
+    "altim": 1007,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR WMKP 210830Z 24009KT 190V290 9999 FEW020 32/25 Q1007 NOSIG",
+    "lat": 5.297,
+    "lon": 100.277,
+    "elev": 4,
+    "name": "Penang Intl, 7, MY",
+    "cover": "FEW",
+    "clouds": [
+      {
+        "cover": "FEW",
+        "base": 2000
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  },
+  {
+    "icaoId": "WSSS",
+    "receiptTime": "2026-12-21T08:31:02.352Z",
+    "obsTime": 1797841800,
+    "reportTime": "2026-12-21T08:30:00.000Z",
+    "temp": 30,
+    "dewp": 25,
+    "wdir": 360,
+    "wspd": 13,
+    "visib": "6+",
+    "altim": 1007,
+    "qcField": 16,
+    "metarType": "METAR",
+    "rawOb": "METAR WSSS 210830Z 36013KT 9999 FEW018TCU FEW020CB BKN160 30/25 Q1007 NOSIG",
+    "lat": 1.368,
+    "lon": 103.982,
+    "elev": 17,
+    "name": "Singapore/Changi Intl, 4, SG",
+    "cover": "BKN",
+    "clouds": [
+      {
+        "cover": "FEW",
+        "base": 1800
+      },
+      {
+        "cover": "FEW",
+        "base": 2000
+      },
+      {
+        "cover": "BKN",
+        "base": 16000
+      }
+    ],
+    "fltCat": "VFR",
+    "collected_at_utc": "2026-12-21T08:45:10.008860+00:00"
+  }
+]
