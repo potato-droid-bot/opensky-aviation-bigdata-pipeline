@@ -1,2 +1,2 @@
 date_utc,hub_box_files,hub_box_days,hub_box_rows,hub_box_today_rows,hub_box_polls,hub_parquet_mb,hub_json_mb,compression_ratio,elapsed_hr,sustained_rec_hr,avg_latency_ms,arrivals_files,arrivals_rows,metar_files,rate_limit_remaining,updated_at_utc
-2026-12-22,2,1,3099,3099,4,0.151,1.313,8.67,4.12,751.53,684.8,4,2510,4,3992,2026-12-22T15:52:57.037624+00:00
+2026-12-22,3,1,41939,41939,54,1.265,17.777,14.05,5.74,7300.79,686.9,4,2510,5,3892,2026-12-22T17:27:23.067075+00:00
