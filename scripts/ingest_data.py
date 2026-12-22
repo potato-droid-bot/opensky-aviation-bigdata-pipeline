@@ -10,7 +10,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import requests
 
-REPORT_MD = "5VS_ELABORATION.md"  # change to "5VS.md" if that is your repo root filename
+REPORT_MD = "5VS_ELABORATION.md"
 HISTORY_CSV = "metrics/5vs_history.csv"
 PREVIEW_CSV = "sample_preview.csv"
 
@@ -102,6 +102,10 @@ class OpenSkyAuth:
 
     def get_headers(self, force_refresh: bool = False) -> dict:
         if force_refresh or not self._token or time.time() >= self._expires_at - 120:
+            if not self.client_id or not self.client_secret:
+                raise RuntimeError(
+                    "OPENSKY_CLIENT_ID or OPENSKY_CLIENT_SECRET is empty in GitHub Secrets."
+                )
             last_exc = None
             for attempt in range(1, 4):
                 try:
@@ -114,17 +118,34 @@ class OpenSkyAuth:
                         },
                         timeout=20,
                     )
-                    resp.raise_for_status()
-                    payload = resp.json()
-                    self._token = payload["access_token"]
-                    self._expires_at = time.time() + int(payload.get("expires_in", 1800))
-                    break
-                except Exception as exc:
+                except requests.RequestException as exc:
                     last_exc = exc
                     if attempt < 3:
                         time.sleep(attempt * 3)
+                    continue
+
+                if resp.status_code != 200:
+                    msg = f"Token HTTP {resp.status_code}: {resp.text[:300]}"
+                    if resp.status_code in (400, 401, 403):
+                        raise RuntimeError(msg)
+                    last_exc = RuntimeError(msg)
+                    if attempt < 3:
+                        time.sleep(attempt * 3)
+                    continue
+
+                payload = resp.json()
+                token = payload.get("access_token")
+                if not token:
+                    raise RuntimeError(
+                        f"Token response missing access_token: {str(payload)[:300]}"
+                    )
+                self._token = token
+                self._expires_at = time.time() + int(payload.get("expires_in", 1800))
+                break
             else:
-                raise RuntimeError(f"OAuth2 token request failed after 3 attempts: {last_exc}")
+                raise RuntimeError(
+                    f"OAuth2 token request failed after 3 attempts: {last_exc}"
+                )
         return {"Authorization": f"Bearer {self._token}"}
 
 
@@ -374,6 +395,9 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
 
 
 def run_states(auth: OpenSkyAuth, hubs: list[str], interval_sec: int, duration_min: int) -> None:
+    # Pre-flight OAuth2 check: fail fast before fetching METAR or starting the poll loop
+    auth.get_headers(force_refresh=True)
+
     run_dt = datetime.now(timezone.utc)
     try:
         fetch_metar(hubs, run_dt)
@@ -436,8 +460,9 @@ def run_states(auth: OpenSkyAuth, hubs: list[str], interval_sec: int, duration_m
         time.sleep(sleep_s)
 
     if not rows:
-        print("[ERROR] Zero state rows collected; skipping Parquet write.")
-        return
+        raise RuntimeError(
+            "Zero state rows collected; aborting so no empty commit is pushed."
+        )
 
     out_dir = Path("data/processed") / run_dt.strftime("%Y-%m-%d")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -465,6 +490,9 @@ def run_states(auth: OpenSkyAuth, hubs: list[str], interval_sec: int, duration_m
 
 
 def run_arrivals(auth: OpenSkyAuth, hubs: list[str], days_ago: int = 1) -> None:
+    # Pre-flight OAuth2 check: fail fast if credentials are invalid
+    auth.get_headers(force_refresh=True)
+
     offsets = [days_ago]
     if days_ago == 1:
         offsets.append(2)
@@ -520,8 +548,12 @@ if __name__ == "__main__":
     parser.add_argument("--days-ago", type=int, default=1)
     args = parser.parse_args()
 
-    cid = os.environ["OPENSKY_CLIENT_ID"].strip()
-    csec = os.environ["OPENSKY_CLIENT_SECRET"].strip()
+    cid = os.environ.get("OPENSKY_CLIENT_ID", "").strip()
+    csec = os.environ.get("OPENSKY_CLIENT_SECRET", "").strip()
+    if not cid or not csec:
+        raise RuntimeError(
+            "OPENSKY_CLIENT_ID or OPENSKY_CLIENT_SECRET is missing or empty in GitHub Secrets."
+        )
     auth = OpenSkyAuth(cid, csec)
 
     if args.mode == "states":
