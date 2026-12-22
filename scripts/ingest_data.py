@@ -31,6 +31,14 @@ HUB_COORDS = {
     "RJTT": (35.5494, 139.7798),
 }
 
+HUB_NAMES = {
+    "KJFK": "John F. Kennedy International Airport (New York, USA)",
+    "EGLL": "London Heathrow Airport (London, UK)",
+    "WMKK": "Kuala Lumpur International Airport (Sepang, Malaysia)",
+    "WSSS": "Singapore Changi Airport (Singapore)",
+    "RJTT": "Tokyo Haneda Airport (Tokyo, Japan)",
+}
+
 # Default: 2 hubs @ 60s, 50 min/hr = 2,400 credits/day.
 ACTIVE_HUBS = ["KJFK", "EGLL"]
 HALF_BOX_DEG = 2.45
@@ -77,6 +85,23 @@ def make_bbox(lat: float, lon: float, half_deg: float = HALF_BOX_DEG) -> dict:
         "lomin": round(max(-180.0, lon - half_deg), 4),
         "lomax": round(min(180.0, lon + half_deg), 4),
     }
+
+
+def fmt_coord(val: float, pos: str, neg: str) -> str:
+    return f"{abs(val):.2f}°{pos if val >= 0 else neg}"
+
+
+def fmt_bbox(bb: dict) -> str:
+    lat_s = f"{fmt_coord(bb['lamin'], 'N', 'S')} – {fmt_coord(bb['lamax'], 'N', 'S')}"
+    lon_s = f"{fmt_coord(bb['lomin'], 'E', 'W')} – {fmt_coord(bb['lomax'], 'E', 'W')}"
+    return f"`{lat_s}`, `{lon_s}`"
+
+
+def fmt_int(val) -> str:
+    try:
+        return f"{int(float(val)):,}"
+    except (TypeError, ValueError):
+        return "0"
 
 
 def safe_int(val):
@@ -210,6 +235,7 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
     hub_parquet_bytes = 0
     hub_json_bytes = 0
     hub_polls = 0
+    hub_row_counts = {h: 0 for h in active_hubs}
     latencies_ms = []
     min_snap_ts = None
     max_snap_ts = None
@@ -237,12 +263,16 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
             hub_parquet_bytes += f_bytes
 
             try:
-                ts_col = pq.read_table(p, columns=["snapshot_ts"]).column(0).to_pylist()
-                valid_ts = [t for t in ts_col if t is not None]
+                sub_tbl = pq.read_table(p, columns=["snapshot_ts", "hub_box"])
+                valid_ts = [t for t in sub_tbl.column("snapshot_ts").to_pylist() if t is not None]
                 if valid_ts:
                     lo, hi = min(valid_ts), max(valid_ts)
                     min_snap_ts = lo if min_snap_ts is None else min(min_snap_ts, lo)
                     max_snap_ts = hi if max_snap_ts is None else max(max_snap_ts, hi)
+                for hb in sub_tbl.column("hub_box").to_pylist():
+                    if hb is not None:
+                        key = str(hb)
+                        hub_row_counts[key] = hub_row_counts.get(key, 0) + 1
             except Exception:
                 pass
 
@@ -321,20 +351,20 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
                     existing[r["date_utc"]] = r
     existing[today_str] = {
         "date_utc": today_str,
-        "hub_box_files": len(hub_files),
-        "hub_box_days": n_days,
-        "hub_box_rows": hub_rows,
-        "hub_box_today_rows": hub_today_rows,
-        "hub_box_polls": hub_polls,
+        "hub_box_files": str(len(hub_files)),
+        "hub_box_days": str(n_days),
+        "hub_box_rows": str(hub_rows),
+        "hub_box_today_rows": str(hub_today_rows),
+        "hub_box_polls": str(hub_polls),
         "hub_parquet_mb": f"{pq_mb:.3f}",
         "hub_json_mb": f"{json_mb:.3f}",
         "compression_ratio": f"{ratio:.2f}",
         "elapsed_hr": f"{elapsed_hr:.2f}",
         "sustained_rec_hr": f"{sustained_rec_hr:.2f}",
         "avg_latency_ms": f"{avg_lat_ms:.1f}",
-        "arrivals_files": arr_files,
-        "arrivals_rows": arr_rows,
-        "metar_files": wx_files,
+        "arrivals_files": str(arr_files),
+        "arrivals_rows": str(arr_rows),
+        "metar_files": str(wx_files),
         "rate_limit_remaining": last_rem or "N/A",
         "updated_at_utc": now_utc.isoformat(),
     }
@@ -344,7 +374,34 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
         for k in sorted(existing.keys()):
             w.writerow({fn: existing[k].get(fn, "") for fn in fieldnames})
 
-    # Write clean Markdown summary (60s OAuth2 counter only; zero legacy rows)
+    # Section 1: per-hub subject table (airport names, bounding boxes, collected rows)
+    hub_md_rows = []
+    for h in sorted(hub_row_counts.keys()):
+        lat, lon = HUB_COORDS.get(h, (0.0, 0.0))
+        bb = make_bbox(lat, lon)
+        name = HUB_NAMES.get(h, h)
+        hub_md_rows.append(
+            f"| `{h}` | {name} | {fmt_bbox(bb)} | {(2 * HALF_BOX_DEG) ** 2:.2f} sq° | **{hub_row_counts[h]:,}** |"
+        )
+    hub_table_md = "\n".join(hub_md_rows)
+
+    # Section 3: daily & cumulative log table (read from metrics/5vs_history.csv)
+    daily_md_rows = []
+    for k in sorted(existing.keys()):
+        r = existing[k]
+        d_today = fmt_int(r.get("hub_box_today_rows"))
+        d_cum = fmt_int(r.get("hub_box_rows"))
+        d_files = fmt_int(r.get("hub_box_files"))
+        d_polls = fmt_int(r.get("hub_box_polls"))
+        d_arr = fmt_int(r.get("arrivals_rows"))
+        d_met = fmt_int(r.get("metar_files"))
+        d_pq = r.get("hub_parquet_mb") or "0.000"
+        d_rem = r.get("rate_limit_remaining") or "N/A"
+        daily_md_rows.append(
+            f"| `{k}` | {d_today} | **{d_cum}** | {d_files} | {d_polls} | {d_pq} | {d_arr} | {d_met} | `{d_rem}` |"
+        )
+    daily_table_md = "\n".join(daily_md_rows)
+
     min_str = (
         datetime.fromtimestamp(min_snap_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
         if min_snap_ts
@@ -371,194 +428,15 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
         else f"{pq_mb:.3f} MB Parquet"
     )
 
-    md = f"""## 2. Live Calculated 5 V's Summary ({today_str})
+    md = f"""# 5 V's Live Data Collection Report — EEM426/4 Big Data Analytics
 
-> **Scope:** Active **60-second OAuth2 terminal-hub pipeline** (`hub_box` schema, hubs: `{", ".join(active_hubs)}`, `24.01 sq°` each).
-> **Last updated (UTC):** `{now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")}`
+**Course / Subject:** EEM426/4 Big Data Analytics (Semester 1, 2026/2027) — School of Electrical & Electronic Engineering, Universiti Sains Malaysia  
+**Group:** Group 01  
+**Project Title:** Predictive Flight Arrival ETA and Delay Risk Forecasting for Dynamic Airport Gate Allocation  
+**Updated Horizon (Section F):** Short-horizon terminal approach (`15–30 min pre-touchdown`) — Q1: `mins_to_arrival` (`1–45 min`), Q2: `is_extended_approach`  
+**Collection Start / Target End:** `2026-12-22 11:42 UTC` (first valid OAuth2 smoke test; scheduled hourly runs from `12:00 UTC`) → `2026-12-29` (after `03:15 UTC` daily arrivals backfill)  
+**Data Sources:** OpenSky Network `/states/all` & `/flights/arrival` (OAuth2), NOAA Aviation Weather METAR (`rawOb`), OpenFlights `airports.dat`
 
-| Big Data Dimension | Calculated Metric | Value | Measurement Basis |
-| :--- | :--- | :--- | :--- |
-| **1. Volume** | Active `hub_box` Raw Rows (`N_total`) | **{hub_rows:,} rows** | `{len(hub_files)}` Parquet batch(es) across `{n_days}` UTC day(s) (`{min_str}` → `{max_str}`) |
-| **1. Volume** | Today's `hub_box` Rows (`{today_str}`) | **{hub_today_rows:,} rows** | Current UTC calendar day |
-| **1. Volume** | Observed Daily Avg / 24h Run-Rate | {obs_daily_avg:,.0f} rec/day / {proj_str} | Actual UTC days vs. `λ_sustained × 24h` |
-| **1. Volume** | `/flights/arrival` Label Rows | **{arr_rows:,} flights** | `{arr_files}` daily Parquet file(s) (`lastSeen` touchdown proxy) |
-| **1. Volume** | Snappy Parquet vs. Compact JSON | {comp_str} | Measured from saved Parquet vs. exact JSON byte size in `_telemetry_*.json` |
-| **2. Velocity** | Configured Cadence | **{interval_sec} s** poll / 50 min per hr | Daily `/flights/arrival` backfill at `03:15 UTC` |
-| **2. Velocity** | Sustained Collection Velocity | {vel_str} | `N_total / Δt_elapsed` (`{elapsed_hr:.2f} hr`, `{hub_polls:,}` polls) |
-| **2. Velocity** | Mean API Latency / Credits Left | `{avg_lat_ms:.0f} ms` / `rem={last_rem or "N/A"}` | From `_telemetry_*.json` headers |
-| **3. Variety** | Integrated Data Sources | **4 schemas / formats** | OpenSky `/states/all` Parquet + `/flights/arrival` Parquet + NOAA METAR JSON (`{wx_files}` files, `rawOb` text) + OpenFlights `airports.dat` CSV |
-| **4. Veracity** | Label & Split Audit | Computed in Colab Cells 4–5 | `median_gap_s`, valid approach legs (`flights_arrival_api` vs. `on_ground_1min <= 10 km`), `lastSeen` vs. `on_ground` diff, zero-leakage leg-grouped split |
-| **5. Value** | Decision Window & Targets | **15–30 min pre-touchdown** | Q1: `mins_to_arrival` (`1–45 min` RMSE/MAE vs. baselines) · Q2: `is_extended_approach` (`>5 min` over train band median) |
-"""
-    Path(REPORT_MD).write_text(md, encoding="utf-8")
-    print(f"Updated {REPORT_MD}, {HISTORY_CSV}, and {PREVIEW_CSV}")
+---
 
-
-def run_states(auth: OpenSkyAuth, hubs: list[str], interval_sec: int, duration_min: int) -> None:
-    # Pre-flight OAuth2 check: fail fast before fetching METAR or starting the poll loop
-    auth.get_headers(force_refresh=True)
-
-    run_dt = datetime.now(timezone.utc)
-    try:
-        fetch_metar(hubs, run_dt)
-    except Exception as exc:
-        print(f"[WARN] METAR fetch failed: {exc}")
-
-    rows = []
-    poll_count = 0
-    latencies = []
-    last_remaining = None
-    deadline = time.time() + max(0, duration_min * 60 - 15)
-
-    while True:
-        loop_start = time.time()
-        now_iso = datetime.now(timezone.utc).isoformat()
-        poll_count += 1
-
-        for hub in hubs:
-            lat, lon = HUB_COORDS[hub]
-            params = {**make_bbox(lat, lon), "extended": 1}
-            try:
-                resp, lat_ms = api_get(auth, STATES_URL, params, deadline=deadline)
-                latencies.append(lat_ms)
-                last_remaining = resp.headers.get("X-Rate-Limit-Remaining", last_remaining)
-                if resp.status_code != 200:
-                    print(f"[WARN] {hub} HTTP {resp.status_code}: {resp.text[:200]}")
-                    continue
-                payload = resp.json()
-                snap_ts = safe_int(payload.get("time"))
-                for s in payload.get("states") or []:
-                    s = list(s) + [None] * max(0, 18 - len(s))
-                    rows.append({
-                        "icao24": str(s[0]).strip().lower() if s[0] else None,
-                        "callsign": str(s[1]).strip() if s[1] else None,
-                        "origin_country": str(s[2]) if s[2] is not None else None,
-                        "time_position": safe_float(s[3]),
-                        "last_contact": safe_int(s[4]),
-                        "longitude": safe_float(s[5]),
-                        "latitude": safe_float(s[6]),
-                        "baro_altitude": safe_float(s[7]),
-                        "on_ground": bool(s[8]) if s[8] is not None else None,
-                        "velocity": safe_float(s[9]),
-                        "true_track": safe_float(s[10]),
-                        "vertical_rate": safe_float(s[11]),
-                        "geo_altitude": safe_float(s[13]),
-                        "squawk": str(s[14]) if s[14] is not None else None,
-                        "spi": bool(s[15]) if s[15] is not None else None,
-                        "position_source": safe_int(s[16]),
-                        "category": safe_int(s[17]),
-                        "hub_box": str(hub),
-                        "snapshot_ts": snap_ts,
-                        "collected_at_utc": now_iso,
-                    })
-            except Exception as exc:
-                print(f"[WARN] {hub} poll error: {exc}")
-
-        if duration_min <= 0 or time.time() + interval_sec > deadline:
-            break
-        sleep_s = max(1.0, interval_sec - (time.time() - loop_start))
-        time.sleep(sleep_s)
-
-    if not rows:
-        raise RuntimeError(
-            "Zero state rows collected; aborting so no empty commit is pushed."
-        )
-
-    out_dir = Path("data/processed") / run_dt.strftime("%Y-%m-%d")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = run_dt.strftime("%H%M%S")
-    pq_path = out_dir / f"opensky_{stamp}.parquet"
-    json_equiv_bytes = len(json.dumps(rows, separators=(",", ":")).encode("utf-8"))
-    table = pa.Table.from_pylist(rows, schema=STATE_SCHEMA)
-    pq.write_table(table, pq_path, compression="snappy")
-
-    meta = {
-        "mode": "states",
-        "hubs": hubs,
-        "box_sq_deg": round((2 * HALF_BOX_DEG) ** 2, 2),
-        "interval_sec": interval_sec,
-        "polls": poll_count,
-        "rows": table.num_rows,
-        "parquet_bytes": pq_path.stat().st_size,
-        "json_equiv_bytes": json_equiv_bytes,
-        "avg_latency_ms": round(sum(latencies) / len(latencies), 1) if latencies else None,
-        "rate_limit_remaining": last_remaining,
-        "saved_at_utc": datetime.now(timezone.utc).isoformat(),
-    }
-    (out_dir / f"_telemetry_{stamp}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    print(f"Saved {table.num_rows:,} rows ({poll_count} polls, rem={last_remaining}) -> {pq_path}")
-
-
-def run_arrivals(auth: OpenSkyAuth, hubs: list[str], days_ago: int = 1) -> None:
-    # Pre-flight OAuth2 check: fail fast if credentials are invalid
-    auth.get_headers(force_refresh=True)
-
-    offsets = [days_ago]
-    if days_ago == 1:
-        offsets.append(2)
-
-    for offset in offsets:
-        target_day = (datetime.now(timezone.utc) - timedelta(days=offset)).replace(
-            hour=0, minute=0, second=0, microsecond=0
-        )
-        begin_ts = int(target_day.timestamp())
-        end_ts = begin_ts + 86399
-        out_dir = Path("data/arrivals") / target_day.strftime("%Y-%m-%d")
-        out_dir.mkdir(parents=True, exist_ok=True)
-
-        for hub in hubs:
-            out_path = out_dir / f"arrivals_{hub}.parquet"
-            if offset == 2 and out_path.exists():
-                continue
-            resp, _ = api_get(auth, ARRIVALS_URL, {"airport": hub, "begin": begin_ts, "end": end_ts})
-            if resp.status_code == 404:
-                print(f"[INFO] {hub}: no arrivals returned for {target_day.date()} (404)")
-                continue
-            if resp.status_code != 200:
-                print(f"[WARN] {hub} arrivals HTTP {resp.status_code}: {resp.text[:200]}")
-                continue
-            items = resp.json() or []
-            clean = [
-                {
-                    "icao24": str(r.get("icao24", "")).strip().lower(),
-                    "callsign": str(r.get("callsign")).strip() if r.get("callsign") else None,
-                    "firstSeen": safe_int(r.get("firstSeen")),
-                    "lastSeen": safe_int(r.get("lastSeen")),
-                    "estDepartureAirport": (
-                        str(r.get("estDepartureAirport")) if r.get("estDepartureAirport") else None
-                    ),
-                    "estArrivalAirport": str(r.get("estArrivalAirport") or hub).strip().upper(),
-                    "queried_hub": str(hub),
-                }
-                for r in items
-                if r.get("icao24") and r.get("lastSeen") is not None
-            ]
-            if clean:
-                table = pa.Table.from_pylist(clean, schema=ARRIVALS_SCHEMA)
-                pq.write_table(table, out_path, compression="snappy")
-                print(f"Saved {table.num_rows:,} arrivals -> {out_path}")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["states", "arrivals"], default="states")
-    parser.add_argument("--hubs", nargs="+", default=ACTIVE_HUBS)
-    parser.add_argument("--interval-sec", type=int, default=60)
-    parser.add_argument("--duration-min", type=int, default=50)
-    parser.add_argument("--days-ago", type=int, default=1)
-    args = parser.parse_args()
-
-    cid = os.environ.get("OPENSKY_CLIENT_ID", "").strip()
-    csec = os.environ.get("OPENSKY_CLIENT_SECRET", "").strip()
-    if not cid or not csec:
-        raise RuntimeError(
-            "OPENSKY_CLIENT_ID or OPENSKY_CLIENT_SECRET is missing or empty in GitHub Secrets."
-        )
-    auth = OpenSkyAuth(cid, csec)
-
-    if args.mode == "states":
-        run_states(auth, args.hubs, args.interval_sec, args.duration_min)
-    else:
-        run_arrivals(auth, args.hubs, args.days_ago)
-
-    update_live_5vs(args.hubs, args.interval_sec)
+## 1. Monitored Airport Hubs
