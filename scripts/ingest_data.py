@@ -374,7 +374,7 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
         for k in sorted(existing.keys()):
             w.writerow({fn: existing[k].get(fn, "") for fn in fieldnames})
 
-    # Section 1: per-hub subject table (airport names, bounding boxes, collected rows)
+    # Per-hub subject rows
     hub_md_rows = []
     for h in sorted(hub_row_counts.keys()):
         lat, lon = HUB_COORDS.get(h, (0.0, 0.0))
@@ -383,9 +383,8 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
         hub_md_rows.append(
             f"| `{h}` | {name} | {fmt_bbox(bb)} | {(2 * HALF_BOX_DEG) ** 2:.2f} sq° | **{hub_row_counts[h]:,}** |"
         )
-    hub_table_md = "\n".join(hub_md_rows)
 
-    # Section 3: daily & cumulative log table (read from metrics/5vs_history.csv)
+    # Daily & cumulative log rows
     daily_md_rows = []
     for k in sorted(existing.keys()):
         r = existing[k]
@@ -400,7 +399,6 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
         daily_md_rows.append(
             f"| `{k}` | {d_today} | **{d_cum}** | {d_files} | {d_polls} | {d_pq} | {d_arr} | {d_met} | `{d_rem}` |"
         )
-    daily_table_md = "\n".join(daily_md_rows)
 
     min_str = (
         datetime.fromtimestamp(min_snap_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -427,16 +425,38 @@ def update_live_5vs(active_hubs: list[str], interval_sec: int) -> None:
         if ratio > 0
         else f"{pq_mb:.3f} MB Parquet"
     )
+    hubs_joined = ", ".join(active_hubs)
+    rem_str = last_rem or "N/A"
+    updated_str = now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    md = f"""# 5 V's Live Data Collection Report — EEM426/4 Big Data Analytics
-
-**Course / Subject:** EEM426/4 Big Data Analytics (Semester 1, 2026/2027) — School of Electrical & Electronic Engineering, Universiti Sains Malaysia  
-**Group:** Group 01  
-**Project Title:** Predictive Flight Arrival ETA and Delay Risk Forecasting for Dynamic Airport Gate Allocation  
-**Updated Horizon (Section F):** Short-horizon terminal approach (`15–30 min pre-touchdown`) — Q1: `mins_to_arrival` (`1–45 min`), Q2: `is_extended_approach`  
-**Collection Start / Target End:** `2026-12-22 11:42 UTC` (first valid OAuth2 smoke test; scheduled hourly runs from `12:00 UTC`) → `2026-12-29` (after `03:15 UTC` daily arrivals backfill)  
-**Data Sources:** OpenSky Network `/states/all` & `/flights/arrival` (OAuth2), NOAA Aviation Weather METAR (`rawOb`), OpenFlights `airports.dat`
-
----
-
-## 1. Monitored Airport Hubs
+    lines = [
+        "# 5 V's Live Data Collection Report — EEM426/4 Big Data Analytics",
+        "",
+        "**Course / Subject:** EEM426/4 Big Data Analytics (Semester 1, 2026/2027) — School of Electrical & Electronic Engineering, Universiti Sains Malaysia  ",
+        "**Group:** Group 01  ",
+        "**Project Title:** Predictive Flight Arrival ETA and Delay Risk Forecasting for Dynamic Airport Gate Allocation  ",
+        "**Updated Horizon (Section F):** Short-horizon terminal approach (`15–30 min pre-touchdown`) — Q1: `mins_to_arrival` (`1–45 min`), Q2: `is_extended_approach`  ",
+        "**Collection Start / Target End:** `2026-12-22 11:42 UTC` (first valid OAuth2 smoke test; scheduled hourly runs from `12:00 UTC`) → `2026-12-29` (after `03:15 UTC` daily arrivals backfill)  ",
+        "**Data Sources:** OpenSky Network `/states/all` & `/flights/arrival` (OAuth2), NOAA Aviation Weather METAR (`rawOb`), OpenFlights `airports.dat`",
+        "",
+        "---",
+        "",
+        "## 1. Monitored Airport Hubs (Where Data Is Collected)",
+        "",
+        f"| ICAO | Airport Name & Location | Bounding Box (`±{HALF_BOX_DEG:.2f}°`) | Box Area | Collected Rows |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+        *hub_md_rows,
+        "",
+        "---",
+        "",
+        f"## 2. Live Calculated 5 V's Summary ({today_str})",
+        "",
+        f"> **Scope:** Active **60-second OAuth2 terminal-hub pipeline** (`hub_box` schema, hubs: `{hubs_joined}`, `24.01 sq°` each).",
+        f"> **Last updated (UTC):** `{updated_str}`",
+        "",
+        "| Big Data Dimension | Calculated Metric | Value | Measurement Basis |",
+        "| :--- | :--- | :--- | :--- |",
+        f"| **1. Volume** | Active `hub_box` Raw Rows (`N_total`) | **{hub_rows:,} rows** | `{len(hub_files)}` Parquet batch(es) across `{n_days}` UTC day(s) (`{min_str}` → `{max_str}`) |",
+        f"| **1. Volume** | Today's `hub_box` Rows (`{today_str}`) | **{hub_today_rows:,} rows** | Current UTC calendar day |",
+        f"| **1. Volume** | Observed Daily Avg / 24h Run-Rate | {obs_daily_avg:,.0f} rec/day / {proj_str} | Actual UTC days vs. `λ_sustained × 24h` |",
+        f"| **1. Volume** | `/flights/arrival
