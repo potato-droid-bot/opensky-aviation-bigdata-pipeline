@@ -21,14 +21,14 @@
 ## 2. Live Calculated 5 V's Summary (2026-12-23)
 
 > **Scope:** Active **60-second OAuth2 terminal-hub pipeline** (`hub_box` schema, hubs: `KJFK, EGLL`, `24.01 sq°` each).
-> **Last updated (UTC):** `2026-12-23 04:28:55 UTC`
+> **Last updated (UTC):** `2026-12-23 04:29:15 UTC`
 
 | Big Data Dimension | Calculated Metric | Value | Measurement Basis |
 | :--- | :--- | :--- | :--- |
 | **1. Volume** | Active `hub_box` Raw Rows (`N_total`) | **305,786 rows** | `13` Parquet batch(es) across `2` UTC day(s) (`2026-12-22 11:42 UTC` → `2026-12-23 04:28 UTC`) |
 | **1. Volume** | Today's `hub_box` Rows (`2026-12-23`) | **38,372 rows** | Current UTC calendar day |
 | **1. Volume** | Observed Daily Avg / 24h Run-Rate | 152,893 rec/day / 437,604 rec/day (50 min/hr schedule) | Actual UTC days vs. `λ_sustained × 24h` |
-| **1. Volume** | `/flights/arrival` Label Rows | **2,510 flights** | `4` daily Parquet file(s) (`lastSeen` touchdown proxy) |
+| **1. Volume** | `/flights/arrival` Label Rows | **3,754 flights** | `6` daily Parquet file(s) (`lastSeen` touchdown proxy) |
 | **1. Volume** | Snappy Parquet vs. Compact JSON | **9.123 MB vs. 129.708 MB (14.22x smaller)** | Measured from saved Parquet vs. exact JSON byte size in `_telemetry_*.json` |
 | **2. Velocity** | Configured Cadence | **60 s** poll / 50 min per hr | Daily `/flights/arrival` backfill at `03:15 UTC` |
 | **2. Velocity** | Sustained Collection Velocity | **18,233.50 rec/hr** (5.0649 rec/s) | `N_total / Δt_elapsed` (`16.77 hr`, `554` polls) |
@@ -44,4 +44,4 @@
 | Date (UTC) | Rows That Day | Cumulative Rows | Parquet Files | Polls | Parquet MB | Arrival Rows | METAR Files | Credits Left |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `2026-12-22` | 245,526 | **245,526** | 9 | 354 | 7.241 | 2,510 | 11 | `3292` |
-| `2026-12-23` | 38,372 | **305,786** | 13 | 554 | 9.123 | 2,510 | 15 | `2792` |
+| `2026-12-23` | 38,372 | **305,786** | 13 | 554 | 9.123 | 3,754 | 15 | `2792` |
