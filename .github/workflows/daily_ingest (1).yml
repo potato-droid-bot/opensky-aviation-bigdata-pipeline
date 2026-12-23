@@ -1,0 +1,88 @@
+name: OpenSky High-Frequency OAuth2 Ingestion
+
+on:
+  schedule:
+    - cron: "0 * * * *"      # hourly trigger -> 50 min @ 60s loop
+    - cron: "15 3 * * *"     # daily UTC backfill of yesterday's /flights/arrival
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Collection mode"
+        type: choice
+        options:
+          - states
+          - arrivals
+        required: true
+        default: "states"
+      duration_min:
+        description: "Minutes to poll in states mode (use 15 for a quick test)"
+        required: true
+        default: "15"
+      interval_sec:
+        description: "Seconds between polls (60 for 2 hubs; 120 for 3-5 hubs)"
+        required: true
+        default: "60"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opensky-ingest
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install --quiet requests pyarrow
+
+      - name: Run OpenSky collector & refresh live 5 V's
+        env:
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python scripts/ingest_data.py \
+              --mode "${{ inputs.mode }}" \
+              --duration-min "${{ inputs.duration_min }}" \
+              --interval-sec "${{ inputs.interval_sec }}"
+          elif [ "${{ github.event.schedule }}" = "15 3 * * *" ]; then
+            python scripts/ingest_data.py --mode arrivals --days-ago 1
+          else
+            python scripts/ingest_data.py --mode states --duration-min 50 --interval-sec 60
+          fi
+
+      - name: Commit & push snapshot + live 5 V's
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p data/processed data/arrivals data/weather metrics
+          git add data/processed data/arrivals data/weather metrics
+          for f in 5VS_ELABORATION.md 5VS.md sample_preview.csv; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(opensky): ingest batch ($(date -u '+%Y-%m-%d %H:%M')) [skip ci]"
+            for attempt in 1 2 3; do
+              if git pull --rebase --autostash origin main && git push; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying in $((attempt * 5))s..."
+              sleep $((attempt * 5))
+            done
+            exit 1
+          fi
