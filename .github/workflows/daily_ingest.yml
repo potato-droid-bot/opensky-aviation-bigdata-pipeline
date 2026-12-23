@@ -1,5 +1,5 @@
 name: OpenSky High-Frequency OAuth2 Ingestion
-
+run-name: ${{ (github.event.schedule == '15 3 * * *' || inputs.mode == 'arrivals') && 'OpenSky arrivals' || 'OpenSky states' }}
 on:
   schedule:
     - cron: "0 * * * *"      # hourly trigger -> 50 min @ 60s loop
