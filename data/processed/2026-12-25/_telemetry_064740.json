@@ -1,0 +1,16 @@
+{
+  "mode": "states",
+  "hubs": [
+    "KJFK",
+    "EGLL"
+  ],
+  "box_sq_deg": 24.01,
+  "interval_sec": 60,
+  "polls": 50,
+  "rows": 5371,
+  "parquet_bytes": 198936,
+  "json_equiv_bytes": 2377918,
+  "avg_latency_ms": 578.8,
+  "rate_limit_remaining": "2014",
+  "saved_at_utc": "2026-12-25T07:36:41.436050+00:00"
+}
