@@ -13,27 +13,27 @@
 
 | ICAO | Airport Name & Location | Bounding Box (`±2.45°`) | Box Area | Collected Rows |
 | :--- | :--- | :--- | :--- | :--- |
-| `EGLL` | London Heathrow Airport (London, UK) | `49.02°N – 53.92°N`, `2.90°W – 2.00°E` | 24.01 sq° | **1,097,864** |
-| `KJFK` | John F. Kennedy International Airport (New York, USA) | `38.19°N – 43.09°N`, `76.23°W – 71.33°W` | 24.01 sq° | **1,675,602** |
+| `EGLL` | London Heathrow Airport (London, UK) | `49.02°N – 53.92°N`, `2.90°W – 2.00°E` | 24.01 sq° | **1,110,619** |
+| `KJFK` | John F. Kennedy International Airport (New York, USA) | `38.19°N – 43.09°N`, `76.23°W – 71.33°W` | 24.01 sq° | **1,677,677** |
 
 ---
 
 ## 2. Live Calculated 5 V's Summary (2026-12-29)
 
 > **Scope:** Active **60-second OAuth2 terminal-hub pipeline** (`hub_box` schema, hubs: `KJFK, EGLL`, `24.01 sq°` each).
-> **Last updated (UTC):** `2026-12-29 09:33:20 UTC`
+> **Last updated (UTC):** `2026-12-29 10:31:57 UTC`
 
 | Big Data Dimension | Calculated Metric | Value | Measurement Basis |
 | :--- | :--- | :--- | :--- |
-| **1. Volume** | Active `hub_box` Raw Rows (`N_total`) | **2,773,466 rows** | `156` Parquet batch(es) across `8` UTC day(s) (`2026-12-22 11:42 UTC` → `2026-12-29 09:33 UTC`) |
-| **1. Volume** | Today's `hub_box` Rows (`2026-12-29`) | **53,509 rows** | Current UTC calendar day |
-| **1. Volume** | Observed Daily Avg / 24h Run-Rate | 346,683 rec/day / 401,358 rec/day (50 min/hr schedule) | Actual UTC days vs. `λ_sustained × 24h` |
+| **1. Volume** | Active `hub_box` Raw Rows (`N_total`) | **2,788,296 rows** | `157` Parquet batch(es) across `8` UTC day(s) (`2026-12-22 11:42 UTC` → `2026-12-29 10:31 UTC`) |
+| **1. Volume** | Today's `hub_box` Rows (`2026-12-29`) | **68,339 rows** | Current UTC calendar day |
+| **1. Volume** | Observed Daily Avg / 24h Run-Rate | 348,537 rec/day / 401,144 rec/day (50 min/hr schedule) | Actual UTC days vs. `λ_sustained × 24h` |
 | **1. Volume** | `/flights/arrival` Label Rows | **10,545 flights** | `18` daily Parquet file(s) (`lastSeen` touchdown proxy) |
-| **1. Volume** | Snappy Parquet vs. Compact JSON | **85.650 MB vs. 1175.396 MB (13.72x smaller)** | Measured from saved Parquet vs. exact JSON byte size in `_telemetry_*.json` |
+| **1. Volume** | Snappy Parquet vs. Compact JSON | **86.107 MB vs. 1181.661 MB (13.72x smaller)** | Measured from saved Parquet vs. exact JSON byte size in `_telemetry_*.json` |
 | **2. Velocity** | Configured Cadence | **60 s** poll / 50 min per hr | Daily `/flights/arrival` backfill at `03:15 UTC` |
-| **2. Velocity** | Sustained Collection Velocity | **16,723.27 rec/hr** (4.6454 rec/s) | `N_total / Δt_elapsed` (`165.84 hr`, `7,704` polls) |
-| **2. Velocity** | Mean API Latency / Credits Left | `552 ms` / `rem=2224` | From `_telemetry_*.json` headers |
-| **3. Variety** | Integrated Data Sources | **4 schemas / formats** | OpenSky `/states/all` Parquet + `/flights/arrival` Parquet + NOAA METAR JSON (`156` files, `rawOb` text) + OpenFlights `airports.dat` CSV |
+| **2. Velocity** | Sustained Collection Velocity | **16,714.32 rec/hr** (4.6429 rec/s) | `N_total / Δt_elapsed` (`166.82 hr`, `7,754` polls) |
+| **2. Velocity** | Mean API Latency / Credits Left | `552 ms` / `rem=2124` | From `_telemetry_*.json` headers |
+| **3. Variety** | Integrated Data Sources | **4 schemas / formats** | OpenSky `/states/all` Parquet + `/flights/arrival` Parquet + NOAA METAR JSON (`157` files, `rawOb` text) + OpenFlights `airports.dat` CSV |
 | **4. Veracity** | Label & Split Audit | Computed in Colab Cells 4–5 | `median_gap_s`, valid approach legs (`flights_arrival_api` vs. `on_ground_1min <= 10 km`), `lastSeen` vs. `on_ground` diff, zero-leakage leg-grouped split |
 | **5. Value** | Decision Window & Targets | **15–30 min pre-touchdown** | Q1: `mins_to_arrival` (`1–45 min` RMSE/MAE vs. baselines) · Q2: `is_extended_approach` (`>5 min` over train band median) |
 
@@ -50,4 +50,4 @@
 | `2026-12-26` | 446,079 | **1,796,489** | 104 | 5,104 | 55.580 | 7,075 | 105 | `2844` |
 | `2026-12-27` | 517,649 | **2,333,684** | 128 | 6,304 | 71.916 | 8,156 | 129 | `2828` |
 | `2026-12-28` | 353,493 | **2,705,990** | 150 | 7,404 | 83.479 | 9,377 | 151 | `2910` |
-| `2026-12-29` | 53,509 | **2,773,466** | 156 | 7,704 | 85.650 | 10,545 | 156 | `2224` |
+| `2026-12-29` | 68,339 | **2,788,296** | 157 | 7,754 | 86.107 | 10,545 | 157 | `2124` |
